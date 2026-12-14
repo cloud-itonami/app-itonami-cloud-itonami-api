@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-api
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiusdclending.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-14")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-api")
+  (:iri-base "https://itonami.cloud/ns/itonami-usdc-lending#")
+
+  (class :itonami-usdc-lending/LendingRound
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
+    (:primary-key :itonami-usdc-lending/entityId)
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/orgSlug :itonami-usdc-lending/repoSlug :itonami-usdc-lending/termsVersion :itonami-usdc-lending/roundDurationDays :itonami-usdc-lending/targetUsdcAmount :itonami-usdc-lending/controllerAddress])
+    (:invariant "A LendingRound with deploymentStatus 'deployed' must have exactly one VaultDeployment with isVerified true and a matching compiledArtifactHa")
+    (:meaning "Enforces that a lending round's terms are immutable once registered and that only a matching successful deployment of the exact compiled imp"))
+
+  (class :itonami-usdc-lending/CapitalJournalEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
+    (:primary-key :itonami-usdc-lending/entityId)
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/roundEntityId :itonami-usdc-lending/entryType :itonami-usdc-lending/usdcAmount :itonami-usdc-lending/txHash :itonami-usdc-lending/receiptHash :itonami-usdc-lending/recordedAt])
+    (:invariant "Every CapitalJournalEntry with a non-null txHash must have a linked PaymentReceipt with verificationStatus 'exact'.")
+    (:meaning "Guarantees that every CapitalJournalEntry linked to a PaymentReceipt has a verified exact amount and that no entry can be mutated after reco"))
+
+  (class :itonami-usdc-lending/VaultDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
+    (:primary-key :itonami-usdc-lending/entityId)
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/roundEntityId :itonami-usdc-lending/contractAddress :itonami-usdc-lending/compiledArtifactHash :itonami-usdc-lending/safeAddress :itonami-usdc-lending/deployerWallet :itonami-usdc-lending/deployedAt])
+    (:invariant "A VaultDeployment with a non-null deployerWallet must be linked to an OperatorSession with repoAdminAccess true and a matching boundWalletAd")
+    (:meaning "Ensures that only sessions with verified repoAdminAccess and a bound wallet can prepare vault deployments, and that no signing key is stored"))
+
+  (class :itonami-usdc-lending/OperatorSession
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
+    (:primary-key :itonami-usdc-lending/entityId)
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/githubLogin :itonami-usdc-lending/repoAdminAccess :itonami-usdc-lending/boundWalletAddress :itonami-usdc-lending/sessionStartedAt :itonami-usdc-lending/sessionExpiresAt])
+    (:invariant "A VaultDeployment must reference a LendingRound whose controllerAddress matches the deployment's safeAddress owner and whose termsVersion is")
+    (:meaning "Binds a compiled Solidity artifact to a specific lending round through the Safe 1.4.1 deployment, ensuring the public project, terms version"))
+
+  (class :itonami-usdc-lending/PaymentReceipt
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
+    (:primary-key :itonami-usdc-lending/entityId)
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/journalEntryId :itonami-usdc-lending/quoteId :itonami-usdc-lending/verifiedAmount :itonami-usdc-lending/verificationStatus :itonami-usdc-lending/verifiedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An exact receipt verification record produced by the treasury payment module for a confirmed USDC transaction."))
+
+  (relation :itonami-usdc-lending/roundHasJournalEntries
+    (:from :itonami-usdc-lending/LendingRound)
+    (:to :itonami-usdc-lending/CapitalJournalEntry)
+    (:foreign-key :itonami-usdc-lending/entityId))
+
+  (relation :itonami-usdc-lending/roundHasVaultDeployment
+    (:from :itonami-usdc-lending/LendingRound)
+    (:to :itonami-usdc-lending/VaultDeployment)
+    (:foreign-key :itonami-usdc-lending/entityId))
+
+  (relation :itonami-usdc-lending/journalEntryHasReceipt
+    (:from :itonami-usdc-lending/CapitalJournalEntry)
+    (:to :itonami-usdc-lending/PaymentReceipt)
+    (:foreign-key :itonami-usdc-lending/entityId))
+
+  (relation :itonami-usdc-lending/operatorSessionPreparedDeployment
+    (:from :itonami-usdc-lending/OperatorSession)
+    (:to :itonami-usdc-lending/VaultDeployment)
+    (:foreign-key :itonami-usdc-lending/entityId))
+
+  (relation :itonami-usdc-lending/vaultDeploymentBoundToRound
+    (:from :itonami-usdc-lending/VaultDeployment)
+    (:to :itonami-usdc-lending/LendingRound)
+    (:foreign-key :itonami-usdc-lending/entityId))
+
+  (action :itonami-usdc-lending/register-lending-round
+    (:target :itonami-usdc-lending/LendingRound)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new fixed-term USDC lending round with immutable terms, controller binding, and initial deployment status of pending."))
+
+  (action :itonami-usdc-lending/confirm-vault-deployment
+    (:target :itonami-usdc-lending/VaultDeployment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a vault deployment as verified when the compiled implementation hash and contract address match the round's registered terms."))
+
+  (action :itonami-usdc-lending/record-capital-entry
+    (:target :itonami-usdc-lending/CapitalJournalEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the shared capital journal for a deposit, withdrawal, yield-distribution, or adjustment."))
+
+  (action :itonami-usdc-lending/verify-payment-receipt
+    (:target :itonami-usdc-lending/PaymentReceipt)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Performs exact receipt verification against the treasury payment module quote and sets the verification status."))
+
+  (action :itonami-usdc-lending/establish-operator-session
+    (:target :itonami-usdc-lending/OperatorSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Authenticates a GitHub grant, verifies repository admin access, and binds the operator's EVM wallet to the session."))
+
+)
