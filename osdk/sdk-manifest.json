@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-api-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiApi",
+  "ontologySha256": "31065c2305936af9efbef1ccff705a55de97e8a5c998ab1a10109161e18dc67a",
+  "ontologyMetadataSha256": "4fe3f2ee9b00a6aceb893c1e0e0766561f0e62ff1cf0a34c4edcadbaaaad0048",
+  "sdkTreeSha256": "ea2dea395ec68942fc4b4d004e4910634aea173af94447f5ae14a0f8ea812b76",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "36b9d6ff7b355cbb9e9df8c17acf02b62c62141a4bce499e5aa84850a8b874a8"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "78f5c4db27d8ff84c5e054b770b6cf8bae0fa4356653d464e2356b02765e1cd6"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "851184a93231d16085e394ce0da1b15e01315885b03ef7cd1b4a439e6ba113c3"
+    },
+    {
+      "path": "sdk/ontology/actions/confirmVaultDeployment.ts",
+      "sha256": "a1b91c63a36bed40a2d38ed0ea20d4cc21323ef590410dd971ddbcd5baa4f5f0"
+    },
+    {
+      "path": "sdk/ontology/actions/establishOperatorSession.ts",
+      "sha256": "55b36d8651e1908fc5baf37303d18f650c7c472098c59273632cdbca8a4159ce"
+    },
+    {
+      "path": "sdk/ontology/actions/recordCapitalEntry.ts",
+      "sha256": "483e82ed6b5cfa799b9704f69e6eb86308fa34c14aa25a0dcec9a2dce85786c3"
+    },
+    {
+      "path": "sdk/ontology/actions/registerLendingRound.ts",
+      "sha256": "9c65dfddf1432b39b481508a677f7b26fbfba5daa9fc157bee948815e31fcf92"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyPaymentReceipt.ts",
+      "sha256": "7798ec193a70193a2497e4879bbd310c3d230100c50272253dcbc039b8ff4c78"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "e1763389a6506c8317f83bb9cccfb9fac9942d13d191f37a3058f658cb8c06ab"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "313c7530ab150a0b87aac1f1476c27330110fcd48de71cf122faf32a80dcf240"
+    },
+    {
+      "path": "sdk/ontology/objects/CapitalJournalEntry.ts",
+      "sha256": "32cc628f7b5ba0a2d24b8352644a07733c9d0fde13e8da81e211265d9b86269b"
+    },
+    {
+      "path": "sdk/ontology/objects/LendingRound.ts",
+      "sha256": "c846dc562a00cb5cb289ffb3e531fce05f25bc868ac52a8107595f76e3eb8bcd"
+    },
+    {
+      "path": "sdk/ontology/objects/OperatorSession.ts",
+      "sha256": "bb324e876558d38a4dbbf6e57891fc99b6689b7400517236b5a01c1d57cf92e8"
+    },
+    {
+      "path": "sdk/ontology/objects/PaymentReceipt.ts",
+      "sha256": "fc8b6aab39b81fe09a6007580b042a3cd3385f825f8aea3e3b21d55f0e517264"
+    },
+    {
+      "path": "sdk/ontology/objects/VaultDeployment.ts",
+      "sha256": "299f29b232d3a5951fca6fc425b4c1a7086fa43b3b3859e9bec6ecf44e7e9dfd"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
