@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-api
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamiusdclending.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-api")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 8726)
+    (:md/sha256 "f139ec3207c225d523e19619d898d587beb78d1f8b2f31dfa9615a5f3d46c01f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "SECURITY.md")
+    (:md/role :doc)
+    (:md/bytes 1419)
+    (:md/sha256 "4f675f2a012f35e63c2aa92f511d6abad075d05a46be4847fca7a3fe04973e5d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/bot-funding-launcher.md")
+    (:md/role :doc)
+    (:md/bytes 3801)
+    (:md/sha256 "71e473ccc3b35d6693bd9687baac7f5a2f191b8f3a31553f6d51ad35f36dab3e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/bot-payment-authority.md")
+    (:md/role :doc)
+    (:md/bytes 3654)
+    (:md/sha256 "33dd38e5d9503c16270c3cb8535bcddd89e4ff83438b8ab75b64fadbf35e3fc3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 10899)
+    (:md/sha256 "c3d09329254941c1e241cd698cac5ec786a676c4c40b5005c4a6d8e6f5dc7af5"))
+
+)

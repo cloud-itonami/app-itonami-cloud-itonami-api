@@ -2,7 +2,7 @@
   "actionTypes": {
     "confirm-vault-deployment": {
       "apiName": "confirm-vault-deployment",
-      "description": "Marks a vault deployment as verified when the compiled implementation hash and contract address match the round's registered terms.",
+      "description": "Confirms an EVM vault deployment on-chain and marks the deployment as verified.",
       "displayName": "Confirm Vault Deployment",
       "operations": [
         {
@@ -11,21 +11,21 @@
         }
       ],
       "parameters": {
-        "compiledArtifactHash": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CompiledArtifactHash",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
-        "contractAddress": {
+        "chainId": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "ContractAddress",
+          "displayName": "ChainId",
           "required": true,
           "typeClasses": []
         },
@@ -47,13 +47,13 @@
           "required": false,
           "typeClasses": []
         },
-        "deployerWallet": {
+        "deploymentTxHash": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DeployerWallet",
-          "required": false,
+          "displayName": "DeploymentTxHash",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -136,13 +136,31 @@
             }
           }
         },
-        "roundEntityId": {
+        "isConfirmed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsConfirmed",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RoundEntityId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "safeAddress": {
@@ -151,7 +169,7 @@
           },
           "description": "",
           "displayName": "SafeAddress",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -178,7 +196,7 @@
     },
     "establish-operator-session": {
       "apiName": "establish-operator-session",
-      "description": "Authenticates a GitHub grant, verifies repository admin access, and binds the operator's EVM wallet to the session.",
+      "description": "Creates a new authenticated operator session after GitHub admin access and wallet verification.",
       "displayName": "Establish Operator Session",
       "operations": [
         {
@@ -187,13 +205,13 @@
         }
       ],
       "parameters": {
-        "boundWalletAddress": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BoundWalletAddress",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -294,13 +312,31 @@
             }
           }
         },
-        "repoAdminAccess": {
+        "hasAdminAccess": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "RepoAdminAccess",
-          "required": true,
+          "displayName": "HasAdminAccess",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "sessionExpiresAt": {
@@ -318,6 +354,191 @@
           },
           "description": "",
           "displayName": "SessionStartedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "walletAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WalletAddress",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.establish-operator-session",
+      "status": "ACTIVE"
+    },
+    "prepare-funding-launcher": {
+      "apiName": "prepare-funding-launcher",
+      "description": "Prepares a BotFundingLauncher artifact for a target lending round, computing the validation digest.",
+      "displayName": "Prepare Funding Launcher",
+      "operations": [
+        {
+          "objectTypeApiName": "FundingLauncher",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isReady": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsReady",
+          "required": true,
+          "typeClasses": []
+        },
+        "launcherId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "LauncherId",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "preparedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PreparedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -340,12 +561,12 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.establish-operator-session",
+      "rid": "ri.action.prepare-funding-launcher",
       "status": "ACTIVE"
     },
     "record-capital-entry": {
       "apiName": "record-capital-entry",
-      "description": "Appends an immutable entry to the shared capital journal for a deposit, withdrawal, yield-distribution, or adjustment.",
+      "description": "Appends an immutable credit or debit entry to the shared capital journal.",
       "displayName": "Record Capital Entry",
       "operations": [
         {
@@ -354,6 +575,24 @@
         }
       ],
       "parameters": {
+        "amountUsdc": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AmountUsdc",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -361,6 +600,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "destinationWallet": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DestinationWallet",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -452,12 +700,12 @@
             }
           }
         },
-        "receiptHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReceiptHash",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -470,22 +718,22 @@
           "required": false,
           "typeClasses": []
         },
-        "roundEntityId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RoundEntityId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "txHash": {
+        "sourceWallet": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TxHash",
-          "required": false,
+          "displayName": "SourceWallet",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -495,15 +743,6 @@
           "description": "",
           "displayName": "UpdatedAt",
           "required": false,
-          "typeClasses": []
-        },
-        "usdcAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "UsdcAmount",
-          "required": true,
           "typeClasses": []
         },
         "validationDigest": {
@@ -521,7 +760,7 @@
     },
     "register-lending-round": {
       "apiName": "register-lending-round",
-      "description": "Registers a new fixed-term USDC lending round with immutable terms, controller binding, and initial deployment status of pending.",
+      "description": "Registers a new fixed-term USDC lending round with immutable terms and binds it to the operator's verified wallet.",
       "displayName": "Register Lending Round",
       "operations": [
         {
@@ -530,12 +769,12 @@
         }
       ],
       "parameters": {
-        "controllerAddress": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ControllerAddress",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -593,6 +832,15 @@
             }
           }
         },
+        "fixedTermDays": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "FixedTermDays",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -628,40 +876,58 @@
             }
           }
         },
-        "orgSlug": {
+        "isActive": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "OrgSlug",
-          "required": true,
-          "typeClasses": []
-        },
-        "repoSlug": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RepoSlug",
-          "required": true,
-          "typeClasses": []
-        },
-        "roundDurationDays": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RoundDurationDays",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "targetUsdcAmount": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "roundId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RoundId",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetAmountUsdc": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "TargetUsdcAmount",
-          "required": false,
+          "displayName": "TargetAmountUsdc",
+          "required": true,
           "typeClasses": []
         },
         "termsVersion": {
@@ -697,7 +963,7 @@
     },
     "verify-payment-receipt": {
       "apiName": "verify-payment-receipt",
-      "description": "Performs exact receipt verification against the treasury payment module quote and sets the verification status.",
+      "description": "Verifies an exact payment receipt against on-chain transaction data and marks it as confirmed.",
       "displayName": "Verify Payment Receipt",
       "operations": [
         {
@@ -706,6 +972,24 @@
         }
       ],
       "parameters": {
+        "amountUsdc": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AmountUsdc",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -795,21 +1079,39 @@
             }
           }
         },
-        "journalEntryId": {
+        "isVerified": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "JournalEntryId",
-          "required": true,
+          "displayName": "IsVerified",
+          "required": false,
           "typeClasses": []
         },
-        "quoteId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "QuoteId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "txHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TxHash",
           "required": true,
           "typeClasses": []
         },
@@ -831,31 +1133,13 @@
           "required": true,
           "typeClasses": []
         },
-        "verificationStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VerificationStatus",
-          "required": false,
-          "typeClasses": []
-        },
-        "verifiedAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "VerifiedAmount",
-          "required": true,
-          "typeClasses": []
-        },
         "verifiedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "VerifiedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         }
       },
@@ -865,117 +1149,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-api under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CapitalJournalEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -984,19 +1260,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "lendingRound",
+          "apiName": "vaultDeployment",
           "cardinality": "ONE",
-          "displayName": "lendingRound",
+          "displayName": "vaultDeployment",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LendingRound.round-has-journal-entries.CapitalJournalEntry",
-          "objectTypeApiName": "LendingRound",
+          "linkTypeRid": "ri.VaultDeployment.vault-deployment-has-capital-entry.CapitalJournalEntry",
+          "objectTypeApiName": "VaultDeployment",
           "status": "ACTIVE"
         },
         {
-          "apiName": "receipts",
+          "apiName": "paymentReceipts",
           "cardinality": "MANY",
-          "displayName": "receipts",
-          "linkTypeRid": "ri.CapitalJournalEntry.journal-entry-has-receipt.PaymentReceipt",
+          "displayName": "paymentReceipts",
+          "linkTypeRid": "ri.CapitalJournalEntry.capital-entry-has-payment-receipt.PaymentReceipt",
           "objectTypeApiName": "PaymentReceipt",
           "status": "ACTIVE"
         }
@@ -1005,7 +1281,7 @@
         "aliases": [],
         "apiName": "CapitalJournalEntry",
         "datasources": [],
-        "description": "An immutable ledger entry in the shared capital journal tracking USDC movements, receipts, and balance changes.",
+        "description": "An immutable ledger entry in the shared capital journal recording USDC movements.",
         "displayName": "Capital Journal Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1015,12 +1291,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "amountUsdc": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "AmountUsdc",
+            "rid": "ri.CapitalJournalEntry.amountUsdc",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CapitalJournalEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.CapitalJournalEntry.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "destinationWallet": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DestinationWallet",
+            "rid": "ri.CapitalJournalEntry.destinationWallet",
             "status": {
               "type": "active"
             },
@@ -1087,12 +1399,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "receiptHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReceiptHash",
-            "rid": "ri.CapitalJournalEntry.receiptHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CapitalJournalEntry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1111,24 +1423,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "roundEntityId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RoundEntityId",
-            "rid": "ri.CapitalJournalEntry.roundEntityId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CapitalJournalEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "txHash": {
+          "sourceWallet": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TxHash",
-            "rid": "ri.CapitalJournalEntry.txHash",
+            "displayName": "SourceWallet",
+            "rid": "ri.CapitalJournalEntry.sourceWallet",
             "status": {
               "type": "active"
             },
@@ -1141,18 +1453,6 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.CapitalJournalEntry.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "usdcAmount": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "UsdcAmount",
-            "rid": "ri.CapitalJournalEntry.usdcAmount",
             "status": {
               "type": "active"
             },
@@ -1178,10 +1478,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "LendingRound": {
+    "FundingLauncher": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1190,13 +1490,202 @@
       },
       "linkTypes": [
         {
-          "apiName": "journalEntries",
+          "apiName": "targetRounds",
           "cardinality": "MANY",
-          "displayName": "journalEntries",
-          "linkTypeRid": "ri.LendingRound.round-has-journal-entries.CapitalJournalEntry",
-          "objectTypeApiName": "CapitalJournalEntry",
+          "displayName": "targetRounds",
+          "linkTypeRid": "ri.FundingLauncher.funding-launcher-targets-round.LendingRound",
+          "objectTypeApiName": "LendingRound",
           "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "FundingLauncher",
+        "datasources": [],
+        "description": "A BotFundingLauncher artifact that prepares and coordinates the deployment of a lending vault for a registered round.",
+        "displayName": "Funding Launcher",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
         },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FundingLauncher.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.FundingLauncher.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.FundingLauncher.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.FundingLauncher.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.FundingLauncher.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.FundingLauncher.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isReady": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsReady",
+            "rid": "ri.FundingLauncher.isReady",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "launcherId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "LauncherId",
+            "rid": "ri.FundingLauncher.launcherId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FundingLauncher.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "preparedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PreparedAt",
+            "rid": "ri.FundingLauncher.preparedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FundingLauncher.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.FundingLauncher.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.FundingLauncher.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.FundingLauncher",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "LendingRound": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
         {
           "apiName": "vaultDeployments",
           "cardinality": "MANY",
@@ -1206,12 +1695,39 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "deployment",
+          "apiName": "operatorSession",
           "cardinality": "ONE",
-          "displayName": "deployment",
+          "displayName": "operatorSession",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.VaultDeployment.vault-deployment-bound-to-round.LendingRound",
-          "objectTypeApiName": "VaultDeployment",
+          "linkTypeRid": "ri.OperatorSession.operator-session-manages-round.LendingRound",
+          "objectTypeApiName": "OperatorSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "fundingLaunchers",
+          "cardinality": "ONE",
+          "displayName": "fundingLaunchers",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.FundingLauncher.funding-launcher-targets-round.LendingRound",
+          "objectTypeApiName": "FundingLauncher",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-usdc-lending-to-repository-anchor.LendingRound",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-usdc-lending-to-canonical-parent.LendingRound",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1219,7 +1735,7 @@
         "aliases": [],
         "apiName": "LendingRound",
         "datasources": [],
-        "description": "A fixed-term USDC lending round registered by an organization with immutable terms, controller binding, and deployment status.",
+        "description": "A fixed-term USDC lending round registered by an organization with immutable terms and a verified wallet binding.",
         "displayName": "Lending Round",
         "icon": {
           "color": "#2D72D2",
@@ -1229,12 +1745,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "controllerAddress": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ControllerAddress",
-            "rid": "ri.LendingRound.controllerAddress",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LendingRound.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1289,6 +1805,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "fixedTermDays": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FixedTermDays",
+            "rid": "ri.LendingRound.fixedTermDays",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1301,48 +1829,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orgSlug": {
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.LendingRound.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OrgSlug",
-            "rid": "ri.LendingRound.orgSlug",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LendingRound.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "repoSlug": {
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.LendingRound.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RepoSlug",
-            "rid": "ri.LendingRound.repoSlug",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LendingRound.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "roundDurationDays": {
+          "roundId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RoundDurationDays",
-            "rid": "ri.LendingRound.roundDurationDays",
+            "displayName": "RoundId",
+            "rid": "ri.LendingRound.roundId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetUsdcAmount": {
+          "targetAmountUsdc": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "TargetUsdcAmount",
-            "rid": "ri.LendingRound.targetUsdcAmount",
+            "displayName": "TargetAmountUsdc",
+            "rid": "ri.LendingRound.targetAmountUsdc",
             "status": {
               "type": "active"
             },
@@ -1395,7 +1947,7 @@
     "OperatorSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1404,11 +1956,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "preparedDeployments",
+          "apiName": "managedRounds",
           "cardinality": "MANY",
-          "displayName": "preparedDeployments",
-          "linkTypeRid": "ri.OperatorSession.operator-session-prepared-deployment.VaultDeployment",
-          "objectTypeApiName": "VaultDeployment",
+          "displayName": "managedRounds",
+          "linkTypeRid": "ri.OperatorSession.operator-session-manages-round.LendingRound",
+          "objectTypeApiName": "LendingRound",
           "status": "ACTIVE"
         }
       ],
@@ -1416,7 +1968,7 @@
         "aliases": [],
         "apiName": "OperatorSession",
         "datasources": [],
-        "description": "A verified operator session that authenticates a GitHub grant and establishes wallet-binding authority for transaction preparation.",
+        "description": "An authenticated operator session establishing wallet authority and GitHub admin access for API operations.",
         "displayName": "Operator Session",
         "icon": {
           "color": "#2D72D2",
@@ -1426,12 +1978,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "boundWalletAddress": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BoundWalletAddress",
-            "rid": "ri.OperatorSession.boundWalletAddress",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OperatorSession.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1510,12 +2062,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "repoAdminAccess": {
+          "hasAdminAccess": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "RepoAdminAccess",
-            "rid": "ri.OperatorSession.repoAdminAccess",
+            "displayName": "HasAdminAccess",
+            "rid": "ri.OperatorSession.hasAdminAccess",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OperatorSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OperatorSession.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1569,6 +2145,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "walletAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WalletAddress",
+            "rid": "ri.OperatorSession.walletAddress",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.OperatorSession",
@@ -1580,7 +2168,7 @@
     "PaymentReceipt": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1589,11 +2177,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "journalEntry",
+          "apiName": "capitalEntry",
           "cardinality": "ONE",
-          "displayName": "journalEntry",
+          "displayName": "capitalEntry",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CapitalJournalEntry.journal-entry-has-receipt.PaymentReceipt",
+          "linkTypeRid": "ri.CapitalJournalEntry.capital-entry-has-payment-receipt.PaymentReceipt",
           "objectTypeApiName": "CapitalJournalEntry",
           "status": "ACTIVE"
         }
@@ -1602,7 +2190,7 @@
         "aliases": [],
         "apiName": "PaymentReceipt",
         "datasources": [],
-        "description": "An exact receipt verification record produced by the treasury payment module for a confirmed USDC transaction.",
+        "description": "A verified payment receipt produced by the BotPaymentModule for a specific transaction.",
         "displayName": "Payment Receipt",
         "icon": {
           "color": "#2D72D2",
@@ -1612,6 +2200,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "amountUsdc": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "AmountUsdc",
+            "rid": "ri.PaymentReceipt.amountUsdc",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaymentReceipt.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1672,24 +2284,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "journalEntryId": {
+          "isVerified": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "JournalEntryId",
-            "rid": "ri.PaymentReceipt.journalEntryId",
+            "displayName": "IsVerified",
+            "rid": "ri.PaymentReceipt.isVerified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "quoteId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "QuoteId",
-            "rid": "ri.PaymentReceipt.quoteId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaymentReceipt.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaymentReceipt.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "txHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TxHash",
+            "rid": "ri.PaymentReceipt.txHash",
             "status": {
               "type": "active"
             },
@@ -1720,30 +2356,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "verificationStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VerificationStatus",
-            "rid": "ri.PaymentReceipt.verificationStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "verifiedAmount": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "VerifiedAmount",
-            "rid": "ri.PaymentReceipt.verifiedAmount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "verifiedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1766,7 +2378,7 @@
     "VaultDeployment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1784,20 +2396,11 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "preparingSession",
-          "cardinality": "ONE",
-          "displayName": "preparingSession",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OperatorSession.operator-session-prepared-deployment.VaultDeployment",
-          "objectTypeApiName": "OperatorSession",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "boundRounds",
+          "apiName": "capitalEntries",
           "cardinality": "MANY",
-          "displayName": "boundRounds",
-          "linkTypeRid": "ri.VaultDeployment.vault-deployment-bound-to-round.LendingRound",
-          "objectTypeApiName": "LendingRound",
+          "displayName": "capitalEntries",
+          "linkTypeRid": "ri.VaultDeployment.vault-deployment-has-capital-entry.CapitalJournalEntry",
+          "objectTypeApiName": "CapitalJournalEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1805,7 +2408,7 @@
         "aliases": [],
         "apiName": "VaultDeployment",
         "datasources": [],
-        "description": "An on-chain vault deployment artifact binding a compiled contract implementation to a specific lending round.",
+        "description": "An EVM contract deployment bound to a lending round, capturing the Safe address, chain, and deployment status.",
         "displayName": "Vault Deployment",
         "icon": {
           "color": "#2D72D2",
@@ -1815,24 +2418,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "compiledArtifactHash": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CompiledArtifactHash",
-            "rid": "ri.VaultDeployment.compiledArtifactHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VaultDeployment.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contractAddress": {
+          "chainId": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "ContractAddress",
-            "rid": "ri.VaultDeployment.contractAddress",
+            "displayName": "ChainId",
+            "rid": "ri.VaultDeployment.chainId",
             "status": {
               "type": "active"
             },
@@ -1863,12 +2466,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deployerWallet": {
+          "deploymentTxHash": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeployerWallet",
-            "rid": "ri.VaultDeployment.deployerWallet",
+            "displayName": "DeploymentTxHash",
+            "rid": "ri.VaultDeployment.deploymentTxHash",
             "status": {
               "type": "active"
             },
@@ -1923,12 +2526,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "roundEntityId": {
+          "isConfirmed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsConfirmed",
+            "rid": "ri.VaultDeployment.isConfirmed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RoundEntityId",
-            "rid": "ri.VaultDeployment.roundEntityId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VaultDeployment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VaultDeployment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1977,54 +2604,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiUsdcLendingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiUsdcLendingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-usdc-lending-to-repository-anchor.LendingRound",
+          "objectTypeApiName": "LendingRound",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiUsdcLendingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiUsdcLendingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-usdc-lending-to-canonical-parent.LendingRound",
+          "objectTypeApiName": "LendingRound",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiCloudItonamiApi",
-    "description": "Ontology for the Itonami service-binding financial API that governs USDC lending rounds, capital journals, and on-chain vault deployments for public org/repo businesses.",
+    "description": "Governed ontology for the Itonami financial API covering USDC lending rounds, vault deployments, capital journal entries, payment receipts, and operator sessions.",
     "displayName": "Itonami USDC Lending Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-api-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

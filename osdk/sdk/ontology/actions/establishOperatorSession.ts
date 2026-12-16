@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace establishOperatorSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    boundWalletAddress: {
-      displayName: 'BoundWalletAddress';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,11 +53,23 @@ export namespace establishOperatorSession {
       nullable: false;
       type: 'string';
     };
-    repoAdminAccess: {
-      displayName: 'RepoAdminAccess';
+    hasAdminAccess: {
+      displayName: 'HasAdminAccess';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sessionExpiresAt: {
       displayName: 'SessionExpiresAt';
@@ -68,7 +80,7 @@ export namespace establishOperatorSession {
     sessionStartedAt: {
       displayName: 'SessionStartedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     updatedAt: {
@@ -83,13 +95,19 @@ export namespace establishOperatorSession {
       nullable: false;
       type: 'string';
     };
+    walletAddress: {
+      displayName: 'WalletAddress';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Authenticates a GitHub grant, verifies repository admin access, and binds the operator's EVM wallet to the session.
+   * Creates a new authenticated operator session after GitHub admin access and wallet verification.
    */
   export interface Params {
-    readonly boundWalletAddress: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,21 +121,27 @@ export namespace establishOperatorSession {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly repoAdminAccess: ActionParam.PrimitiveType<'boolean'>;
+    readonly hasAdminAccess?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sessionExpiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sessionStartedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly sessionStartedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly walletAddress: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Authenticates a GitHub grant, verifies repository admin access, and binds the operator's EVM wallet to the session.
+     * Creates a new authenticated operator session after GitHub admin access and wallet verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: establishOperatorSession.Params,
@@ -132,29 +156,32 @@ export namespace establishOperatorSession {
 }
 
 /**
- * Authenticates a GitHub grant, verifies repository admin access, and binds the operator's EVM wallet to the session.
+ * Creates a new authenticated operator session after GitHub admin access and wallet verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} boundWalletAddress
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} githubLogin
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} repoAdminAccess
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasAdminAccess]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [sessionExpiresAt]
- * @param {ActionParam.PrimitiveType<"timestamp">} [sessionStartedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} sessionStartedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} walletAddress
  */
 export interface establishOperatorSession extends ActionDefinition<establishOperatorSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'establishOperatorSession';
-    description: "Authenticates a GitHub grant, verifies repository admin access, and binds the operator's EVM wallet to the session.";
+    description: 'Creates a new authenticated operator session after GitHub admin access and wallet verification.';
     displayName: 'Establish Operator Session';
     modifiedEntities: {
       OperatorSession: {

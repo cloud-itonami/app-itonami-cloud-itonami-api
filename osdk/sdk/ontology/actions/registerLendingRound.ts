@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerLendingRound {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    controllerAddress: {
-      displayName: 'ControllerAddress';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -41,34 +41,52 @@ export namespace registerLendingRound {
       nullable: false;
       type: 'string';
     };
+    fixedTermDays: {
+      displayName: 'FixedTermDays';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    orgSlug: {
-      displayName: 'OrgSlug';
+    isActive: {
+      displayName: 'IsActive';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    roundId: {
+      displayName: 'RoundId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    repoSlug: {
-      displayName: 'RepoSlug';
+    targetAmountUsdc: {
+      displayName: 'TargetAmountUsdc';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    roundDurationDays: {
-      displayName: 'RoundDurationDays';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    targetUsdcAmount: {
-      displayName: 'TargetUsdcAmount';
-      multiplicity: false;
-      nullable: true;
       type: 'double';
     };
     termsVersion: {
@@ -92,10 +110,10 @@ export namespace registerLendingRound {
   };
 
   /**
-   * Registers a new fixed-term USDC lending round with immutable terms, controller binding, and initial deployment status of pending.
+   * Registers a new fixed-term USDC lending round with immutable terms and binds it to the operator's verified wallet.
    */
   export interface Params {
-    readonly controllerAddress?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,15 +123,21 @@ export namespace registerLendingRound {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly fixedTermDays?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly orgSlug: ActionParam.PrimitiveType<'string'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly repoSlug: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly roundDurationDays?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly targetUsdcAmount?: ActionParam.PrimitiveType<'double'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly roundId: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetAmountUsdc: ActionParam.PrimitiveType<'double'>;
 
     readonly termsVersion: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +149,7 @@ export namespace registerLendingRound {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new fixed-term USDC lending round with immutable terms, controller binding, and initial deployment status of pending.
+     * Registers a new fixed-term USDC lending round with immutable terms and binds it to the operator's verified wallet.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerLendingRound.Params,
@@ -140,22 +164,25 @@ export namespace registerLendingRound {
 }
 
 /**
- * Registers a new fixed-term USDC lending round with immutable terms, controller binding, and initial deployment status of pending.
+ * Registers a new fixed-term USDC lending round with immutable terms and binds it to the operator's verified wallet.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [controllerAddress]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} [fixedTermDays]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} orgSlug
- * @param {ActionParam.PrimitiveType<"string">} repoSlug
- * @param {ActionParam.PrimitiveType<"integer">} [roundDurationDays]
- * @param {ActionParam.PrimitiveType<"double">} [targetUsdcAmount]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} roundId
+ * @param {ActionParam.PrimitiveType<"double">} targetAmountUsdc
  * @param {ActionParam.PrimitiveType<"string">} termsVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +190,7 @@ export namespace registerLendingRound {
 export interface registerLendingRound extends ActionDefinition<registerLendingRound.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerLendingRound';
-    description: 'Registers a new fixed-term USDC lending round with immutable terms, controller binding, and initial deployment status of pending.';
+    description: "Registers a new fixed-term USDC lending round with immutable terms and binds it to the operator's verified wallet.";
     displayName: 'Register Lending Round';
     modifiedEntities: {
       LendingRound: {

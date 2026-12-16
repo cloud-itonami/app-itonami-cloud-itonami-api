@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-api under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,47 +128,25 @@ export const objLendingRound = defineObject({
   apiName: "LendingRound",
   displayName: "Lending Round",
   pluralDisplayName: "Lending Rounds",
-  description: "A fixed-term USDC lending round registered by an organization with immutable terms, controller binding, and deployment status.",
+  description: "A fixed-term USDC lending round registered by an organization with immutable terms and a verified wallet binding.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    orgSlug: str(),
-    repoSlug: str(),
+    roundId: str(),
     termsVersion: str(),
-    roundDurationDays: int(),
-    targetUsdcAmount: dbl(),
-    controllerAddress: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCapitalJournalEntry = defineObject({
-  apiName: "CapitalJournalEntry",
-  displayName: "Capital Journal Entry",
-  pluralDisplayName: "Capital Journal Entrys",
-  description: "An immutable ledger entry in the shared capital journal tracking USDC movements, receipts, and balance changes.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    roundEntityId: str(),
-    entryType: str(),
-    usdcAmount: dbl(),
-    txHash: str(),
-    receiptHash: str(),
-    recordedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    targetAmountUsdc: dbl(),
+    fixedTermDays: int(),
+    registeredAt: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,46 +156,51 @@ export const objVaultDeployment = defineObject({
   apiName: "VaultDeployment",
   displayName: "Vault Deployment",
   pluralDisplayName: "Vault Deployments",
-  description: "An on-chain vault deployment artifact binding a compiled contract implementation to a specific lending round.",
+  description: "An EVM contract deployment bound to a lending round, capturing the Safe address, chain, and deployment status.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    roundEntityId: str(),
-    contractAddress: str(),
-    compiledArtifactHash: str(),
     safeAddress: str(),
-    deployerWallet: str(),
+    chainId: int(),
+    deploymentTxHash: str(),
     deployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isConfirmed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objOperatorSession = defineObject({
-  apiName: "OperatorSession",
-  displayName: "Operator Session",
-  pluralDisplayName: "Operator Sessions",
-  description: "A verified operator session that authenticates a GitHub grant and establishes wallet-binding authority for transaction preparation.",
+export const objCapitalJournalEntry = defineObject({
+  apiName: "CapitalJournalEntry",
+  displayName: "Capital Journal Entry",
+  pluralDisplayName: "Capital Journal Entrys",
+  description: "An immutable ledger entry in the shared capital journal recording USDC movements.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    githubLogin: str(),
-    repoAdminAccess: bool(),
-    boundWalletAddress: str(),
-    sessionStartedAt: ts(),
-    sessionExpiresAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entryType: str(),
+    amountUsdc: dbl(),
+    sourceWallet: str(),
+    destinationWallet: str(),
+    recordedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,47 +210,78 @@ export const objPaymentReceipt = defineObject({
   apiName: "PaymentReceipt",
   displayName: "Payment Receipt",
   pluralDisplayName: "Payment Receipts",
-  description: "An exact receipt verification record produced by the treasury payment module for a confirmed USDC transaction.",
+  description: "A verified payment receipt produced by the BotPaymentModule for a specific transaction.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    journalEntryId: str(),
-    quoteId: str(),
-    verifiedAmount: dbl(),
-    verificationStatus: str(),
+    txHash: str(),
+    amountUsdc: dbl(),
     verifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRoundHasJournalEntries = defineLink({
-  apiName: "roundHasJournalEntries",
-  one: {
-    object: objLendingRound,
-    metadata: {
-      apiName: "journalEntries",
-      displayName: "journalEntries",
-      pluralDisplayName: "journalEntries",
-      visibility: "NORMAL",
-    },
+export const objOperatorSession = defineObject({
+  apiName: "OperatorSession",
+  displayName: "Operator Session",
+  pluralDisplayName: "Operator Sessions",
+  description: "An authenticated operator session establishing wallet authority and GitHub admin access for API operations.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    walletAddress: str(),
+    githubLogin: str(),
+    sessionStartedAt: ts(),
+    sessionExpiresAt: ts(),
+    hasAdminAccess: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objCapitalJournalEntry,
-    metadata: {
-      apiName: "lendingRound",
-      displayName: "lendingRound",
-      pluralDisplayName: "lendingRound",
-      visibility: "NORMAL",
-    },
+});
+
+export const objFundingLauncher = defineObject({
+  apiName: "FundingLauncher",
+  displayName: "Funding Launcher",
+  pluralDisplayName: "Funding Launchers",
+  description: "A BotFundingLauncher artifact that prepares and coordinates the deployment of a lending vault for a registered round.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    launcherId: str(),
+    preparedAt: ts(),
+    isReady: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  manyForeignKeyProperty: "entityId",
 });
 
 export const linkRoundHasVaultDeployment = defineLink({
@@ -249,86 +307,155 @@ export const linkRoundHasVaultDeployment = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkJournalEntryHasReceipt = defineLink({
-  apiName: "journalEntryHasReceipt",
+export const linkVaultDeploymentHasCapitalEntry = defineLink({
+  apiName: "vaultDeploymentHasCapitalEntry",
+  one: {
+    object: objVaultDeployment,
+    metadata: {
+      apiName: "capitalEntries",
+      displayName: "capitalEntries",
+      pluralDisplayName: "capitalEntries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCapitalJournalEntry,
+    metadata: {
+      apiName: "vaultDeployment",
+      displayName: "vaultDeployment",
+      pluralDisplayName: "vaultDeployment",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCapitalEntryHasPaymentReceipt = defineLink({
+  apiName: "capitalEntryHasPaymentReceipt",
   one: {
     object: objCapitalJournalEntry,
     metadata: {
-      apiName: "receipts",
-      displayName: "receipts",
-      pluralDisplayName: "receipts",
+      apiName: "paymentReceipts",
+      displayName: "paymentReceipts",
+      pluralDisplayName: "paymentReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPaymentReceipt,
     metadata: {
-      apiName: "journalEntry",
-      displayName: "journalEntry",
-      pluralDisplayName: "journalEntry",
+      apiName: "capitalEntry",
+      displayName: "capitalEntry",
+      pluralDisplayName: "capitalEntry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOperatorSessionPreparedDeployment = defineLink({
-  apiName: "operatorSessionPreparedDeployment",
+export const linkOperatorSessionManagesRound = defineLink({
+  apiName: "operatorSessionManagesRound",
   one: {
     object: objOperatorSession,
     metadata: {
-      apiName: "preparedDeployments",
-      displayName: "preparedDeployments",
-      pluralDisplayName: "preparedDeployments",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objVaultDeployment,
-    metadata: {
-      apiName: "preparingSession",
-      displayName: "preparingSession",
-      pluralDisplayName: "preparingSession",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkVaultDeploymentBoundToRound = defineLink({
-  apiName: "vaultDeploymentBoundToRound",
-  one: {
-    object: objVaultDeployment,
-    metadata: {
-      apiName: "boundRounds",
-      displayName: "boundRounds",
-      pluralDisplayName: "boundRounds",
+      apiName: "managedRounds",
+      displayName: "managedRounds",
+      pluralDisplayName: "managedRounds",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objLendingRound,
     metadata: {
-      apiName: "deployment",
-      displayName: "deployment",
-      pluralDisplayName: "deployment",
+      apiName: "operatorSession",
+      displayName: "operatorSession",
+      pluralDisplayName: "operatorSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkFundingLauncherTargetsRound = defineLink({
+  apiName: "fundingLauncherTargetsRound",
+  one: {
+    object: objFundingLauncher,
+    metadata: {
+      apiName: "targetRounds",
+      displayName: "targetRounds",
+      pluralDisplayName: "targetRounds",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLendingRound,
+    metadata: {
+      apiName: "fundingLaunchers",
+      displayName: "fundingLaunchers",
+      pluralDisplayName: "fundingLaunchers",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiUsdcLendingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiUsdcLendingGovernedRecords",
+      displayName: "itonamiUsdcLendingGovernedRecords",
+      pluralDisplayName: "itonamiUsdcLendingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLendingRound,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiUsdcLendingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiUsdcLendingDomainItems",
+      displayName: "itonamiUsdcLendingDomainItems",
+      pluralDisplayName: "itonamiUsdcLendingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLendingRound,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterLendingRound = defineCreateObjectAction({
   objectType: objLendingRound,
   apiName: "register-lending-round",
   displayName: "Register Lending Round",
-  description: "Registers a new fixed-term USDC lending round with immutable terms, controller binding, and initial deployment status of pending.",
+  description: "Registers a new fixed-term USDC lending round with immutable terms and binds it to the operator's verified wallet.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    orgSlug: reqStr(),
-    repoSlug: reqStr(),
+    roundId: reqStr(),
     termsVersion: reqStr(),
+    targetAmountUsdc: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -341,13 +468,13 @@ export const actionConfirmVaultDeployment = defineCreateObjectAction({
   objectType: objVaultDeployment,
   apiName: "confirm-vault-deployment",
   displayName: "Confirm Vault Deployment",
-  description: "Marks a vault deployment as verified when the compiled implementation hash and contract address match the round's registered terms.",
+  description: "Confirms an EVM vault deployment on-chain and marks the deployment as verified.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    roundEntityId: reqStr(),
-    contractAddress: reqStr(),
-    compiledArtifactHash: reqStr(),
+    safeAddress: reqStr(),
+    chainId: reqInt(),
+    deploymentTxHash: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -360,13 +487,13 @@ export const actionRecordCapitalEntry = defineCreateObjectAction({
   objectType: objCapitalJournalEntry,
   apiName: "record-capital-entry",
   displayName: "Record Capital Entry",
-  description: "Appends an immutable entry to the shared capital journal for a deposit, withdrawal, yield-distribution, or adjustment.",
+  description: "Appends an immutable credit or debit entry to the shared capital journal.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    roundEntityId: reqStr(),
     entryType: reqStr(),
-    usdcAmount: reqDbl(),
+    amountUsdc: reqDbl(),
+    sourceWallet: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,13 +506,13 @@ export const actionVerifyPaymentReceipt = defineCreateObjectAction({
   objectType: objPaymentReceipt,
   apiName: "verify-payment-receipt",
   displayName: "Verify Payment Receipt",
-  description: "Performs exact receipt verification against the treasury payment module quote and sets the verification status.",
+  description: "Verifies an exact payment receipt against on-chain transaction data and marks it as confirmed.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    journalEntryId: reqStr(),
-    quoteId: reqStr(),
-    verifiedAmount: reqDbl(),
+    txHash: reqStr(),
+    amountUsdc: reqDbl(),
+    verifiedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,13 +525,32 @@ export const actionEstablishOperatorSession = defineCreateObjectAction({
   objectType: objOperatorSession,
   apiName: "establish-operator-session",
   displayName: "Establish Operator Session",
-  description: "Authenticates a GitHub grant, verifies repository admin access, and binds the operator's EVM wallet to the session.",
+  description: "Creates a new authenticated operator session after GitHub admin access and wallet verification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    walletAddress: reqStr(),
     githubLogin: reqStr(),
-    repoAdminAccess: reqBool(),
-    boundWalletAddress: reqStr(),
+    sessionStartedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPrepareFundingLauncher = defineCreateObjectAction({
+  objectType: objFundingLauncher,
+  apiName: "prepare-funding-launcher",
+  displayName: "Prepare Funding Launcher",
+  description: "Prepares a BotFundingLauncher artifact for a target lending round, computing the validation digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    launcherId: reqStr(),
+    preparedAt: reqTs(),
+    isReady: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

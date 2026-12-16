@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { LendingRound } from './LendingRound.js';
+import type { VaultDeployment } from './VaultDeployment.js';
 import type { PaymentReceipt } from './PaymentReceipt.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,32 +18,52 @@ import type {
 
 export namespace CapitalJournalEntry {
   export type PropertyKeys =
+    | 'amountUsdc'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'destinationWallet'
     | 'egressPermitted'
     | 'entityId'
     | 'entryType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'receiptHash'
+    | 'ontologyVerificationState'
     | 'recordedAt'
-    | 'roundEntityId'
-    | 'txHash'
+    | 'repositoryAnchorId'
+    | 'sourceWallet'
     | 'updatedAt'
-    | 'usdcAmount'
     | 'validationDigest';
 
   export interface Links {
-    readonly lendingRound: $SingleLinkAccessor<LendingRound>;
-    readonly receipts: PaymentReceipt.ObjectSet;
+    readonly paymentReceipts: PaymentReceipt.ObjectSet;
+    readonly vaultDeployment: $SingleLinkAccessor<VaultDeployment>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'AmountUsdc'
+     */
+    readonly amountUsdc: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DestinationWallet'
+     */
+    readonly destinationWallet: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,9 +97,9 @@ export namespace CapitalJournalEntry {
     /**
      *   property status: active
      *
-     *   display name: 'ReceiptHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly receiptHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,27 +109,21 @@ export namespace CapitalJournalEntry {
     /**
      *   property status: active
      *
-     *   display name: 'RoundEntityId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly roundEntityId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TxHash'
+     *   display name: 'SourceWallet'
      */
-    readonly txHash: $PropType['string'] | undefined;
+    readonly sourceWallet: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UsdcAmount'
-     */
-    readonly usdcAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +160,7 @@ export interface CapitalJournalEntry extends $ObjectTypeDefinition {
     strictProps: CapitalJournalEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CapitalJournalEntry';
-    description: 'An immutable ledger entry in the shared capital journal tracking USDC movements, receipts, and balance changes.';
+    description: 'An immutable ledger entry in the shared capital journal recording USDC movements.';
     displayName: 'Capital Journal Entry';
     icon: {
       type: 'blueprint';
@@ -155,14 +169,14 @@ export interface CapitalJournalEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      lendingRound: $ObjectMetadata.Link<LendingRound, false>;
-      receipts: $ObjectMetadata.Link<PaymentReceipt, true>;
+      paymentReceipts: $ObjectMetadata.Link<PaymentReceipt, true>;
+      vaultDeployment: $ObjectMetadata.Link<VaultDeployment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +185,27 @@ export interface CapitalJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AmountUsdc'
+       */
+      amountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DestinationWallet'
+       */
+      destinationWallet: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,9 +239,9 @@ export interface CapitalJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReceiptHash'
+       *   display name: 'OntologyVerificationState'
        */
-      receiptHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,27 +251,21 @@ export interface CapitalJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RoundEntityId'
+       *   display name: 'RepositoryAnchorId'
        */
-      roundEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TxHash'
+       *   display name: 'SourceWallet'
        */
-      txHash: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceWallet: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UsdcAmount'
-       */
-      usdcAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

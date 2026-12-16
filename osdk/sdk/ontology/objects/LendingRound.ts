@@ -1,8 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CapitalJournalEntry } from './CapitalJournalEntry.js';
 import type { VaultDeployment } from './VaultDeployment.js';
+import type { OperatorSession } from './OperatorSession.js';
+import type { FundingLauncher } from './FundingLauncher.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,23 +21,28 @@ import type {
 
 export namespace LendingRound {
   export type PropertyKeys =
-    | 'controllerAddress'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fixedTermDays'
     | 'governanceStatus'
-    | 'orgSlug'
-    | 'repoSlug'
-    | 'roundDurationDays'
-    | 'targetUsdcAmount'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'roundId'
+    | 'targetAmountUsdc'
     | 'termsVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deployment: $SingleLinkAccessor<VaultDeployment>;
-    readonly journalEntries: CapitalJournalEntry.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly fundingLaunchers: $SingleLinkAccessor<FundingLauncher>;
+    readonly operatorSession: $SingleLinkAccessor<OperatorSession>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly vaultDeployments: VaultDeployment.ObjectSet;
   }
 
@@ -42,9 +50,9 @@ export namespace LendingRound {
     /**
      *   property status: active
      *
-     *   display name: 'ControllerAddress'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly controllerAddress: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,33 +80,51 @@ export namespace LendingRound {
     /**
      *   property status: active
      *
+     *   display name: 'FixedTermDays'
+     */
+    readonly fixedTermDays: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrgSlug'
+     *   display name: 'IsActive'
      */
-    readonly orgSlug: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RepoSlug'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly repoSlug: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoundDurationDays'
+     *   display name: 'RegisteredAt'
      */
-    readonly roundDurationDays: $PropType['integer'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetUsdcAmount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetUsdcAmount: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoundId'
+     */
+    readonly roundId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetAmountUsdc'
+     */
+    readonly targetAmountUsdc: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -147,7 +173,7 @@ export interface LendingRound extends $ObjectTypeDefinition {
     strictProps: LendingRound.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LendingRound';
-    description: 'A fixed-term USDC lending round registered by an organization with immutable terms, controller binding, and deployment status.';
+    description: 'A fixed-term USDC lending round registered by an organization with immutable terms and a verified wallet binding.';
     displayName: 'Lending Round';
     icon: {
       type: 'blueprint';
@@ -156,14 +182,16 @@ export interface LendingRound extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployment: $ObjectMetadata.Link<VaultDeployment, false>;
-      journalEntries: $ObjectMetadata.Link<CapitalJournalEntry, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      fundingLaunchers: $ObjectMetadata.Link<FundingLauncher, false>;
+      operatorSession: $ObjectMetadata.Link<OperatorSession, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       vaultDeployments: $ObjectMetadata.Link<VaultDeployment, true>;
     };
     pluralDisplayName: '';
@@ -173,9 +201,9 @@ export interface LendingRound extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ControllerAddress'
+       *   display name: 'CanonicalTargetId'
        */
-      controllerAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,33 +231,51 @@ export interface LendingRound extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FixedTermDays'
+       */
+      fixedTermDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrgSlug'
+       *   display name: 'IsActive'
        */
-      orgSlug: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RepoSlug'
+       *   display name: 'OntologyVerificationState'
        */
-      repoSlug: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoundDurationDays'
+       *   display name: 'RegisteredAt'
        */
-      roundDurationDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetUsdcAmount'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetUsdcAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoundId'
+       */
+      roundId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetAmountUsdc'
+       */
+      targetAmountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

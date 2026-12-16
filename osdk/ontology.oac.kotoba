@@ -6,103 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-14")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-api")
   (:iri-base "https://itonami.cloud/ns/itonami-usdc-lending#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :itonami-usdc-lending/LendingRound
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :itonami-usdc-lending/entityId)
-    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/orgSlug :itonami-usdc-lending/repoSlug :itonami-usdc-lending/termsVersion :itonami-usdc-lending/roundDurationDays :itonami-usdc-lending/targetUsdcAmount :itonami-usdc-lending/controllerAddress])
-    (:invariant "A LendingRound with deploymentStatus 'deployed' must have exactly one VaultDeployment with isVerified true and a matching compiledArtifactHa")
-    (:meaning "Enforces that a lending round's terms are immutable once registered and that only a matching successful deployment of the exact compiled imp"))
-
-  (class :itonami-usdc-lending/CapitalJournalEntry
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
-    (:primary-key :itonami-usdc-lending/entityId)
-    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/roundEntityId :itonami-usdc-lending/entryType :itonami-usdc-lending/usdcAmount :itonami-usdc-lending/txHash :itonami-usdc-lending/receiptHash :itonami-usdc-lending/recordedAt])
-    (:invariant "Every CapitalJournalEntry with a non-null txHash must have a linked PaymentReceipt with verificationStatus 'exact'.")
-    (:meaning "Guarantees that every CapitalJournalEntry linked to a PaymentReceipt has a verified exact amount and that no entry can be mutated after reco"))
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/roundId :itonami-usdc-lending/termsVersion :itonami-usdc-lending/targetAmountUsdc :itonami-usdc-lending/fixedTermDays :itonami-usdc-lending/registeredAt :itonami-usdc-lending/isActive])
+    (:invariant "A LendingRound with isActive=true must have exactly one associated VaultDeployment with isConfirmed=true; termsVersion must not change after")
+    (:meaning "Domain invariant enforcing that a lending round's terms are immutable once registered and cannot be modified after deployment."))
 
   (class :itonami-usdc-lending/VaultDeployment
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :itonami-usdc-lending/entityId)
-    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/roundEntityId :itonami-usdc-lending/contractAddress :itonami-usdc-lending/compiledArtifactHash :itonami-usdc-lending/safeAddress :itonami-usdc-lending/deployerWallet :itonami-usdc-lending/deployedAt])
-    (:invariant "A VaultDeployment with a non-null deployerWallet must be linked to an OperatorSession with repoAdminAccess true and a matching boundWalletAd")
-    (:meaning "Ensures that only sessions with verified repoAdminAccess and a bound wallet can prepare vault deployments, and that no signing key is stored"))
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/safeAddress :itonami-usdc-lending/chainId :itonami-usdc-lending/deploymentTxHash :itonami-usdc-lending/deployedAt :itonami-usdc-lending/isConfirmed])
+    (:invariant "For every CapitalJournalEntry, the sum of all amountUsdc values across entries linked to a single VaultDeployment must equal zero (balanced")
+    (:meaning "Domain invariant ensuring the capital journal maintains double-entry bookkeeping consistency."))
 
-  (class :itonami-usdc-lending/OperatorSession
+  (class :itonami-usdc-lending/CapitalJournalEntry
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :itonami-usdc-lending/entityId)
-    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/githubLogin :itonami-usdc-lending/repoAdminAccess :itonami-usdc-lending/boundWalletAddress :itonami-usdc-lending/sessionStartedAt :itonami-usdc-lending/sessionExpiresAt])
-    (:invariant "A VaultDeployment must reference a LendingRound whose controllerAddress matches the deployment's safeAddress owner and whose termsVersion is")
-    (:meaning "Binds a compiled Solidity artifact to a specific lending round through the Safe 1.4.1 deployment, ensuring the public project, terms version"))
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/entryType :itonami-usdc-lending/amountUsdc :itonami-usdc-lending/sourceWallet :itonami-usdc-lending/destinationWallet :itonami-usdc-lending/recordedAt])
+    (:invariant "An OperatorSession must have hasAdminAccess=true and sessionExpiresAt > sessionStartedAt; no action may target a LendingRound managed by an")
+    (:meaning "Domain invariant enforcing session lifecycle and authorization constraints."))
 
   (class :itonami-usdc-lending/PaymentReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-usdc-lending/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :itonami-usdc-lending/entityId)
-    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/journalEntryId :itonami-usdc-lending/quoteId :itonami-usdc-lending/verifiedAmount :itonami-usdc-lending/verificationStatus :itonami-usdc-lending/verifiedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An exact receipt verification record produced by the treasury payment module for a confirmed USDC transaction."))
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/txHash :itonami-usdc-lending/amountUsdc :itonami-usdc-lending/verifiedAt :itonami-usdc-lending/isVerified])
+    (:invariant "A PaymentReceipt linked to a CapitalJournalEntry must have isVerified=true before the entry is considered settled.")
+    (:meaning "Domain invariant ensuring payment receipts are cryptographically verified before capital entries are finalized."))
 
-  (relation :itonami-usdc-lending/roundHasJournalEntries
-    (:from :itonami-usdc-lending/LendingRound)
-    (:to :itonami-usdc-lending/CapitalJournalEntry)
-    (:foreign-key :itonami-usdc-lending/entityId))
+  (class :itonami-usdc-lending/OperatorSession
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :itonami-usdc-lending/entityId)
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/walletAddress :itonami-usdc-lending/githubLogin :itonami-usdc-lending/sessionStartedAt :itonami-usdc-lending/sessionExpiresAt :itonami-usdc-lending/hasAdminAccess])
+    (:invariant "A FundingLauncher with isReady=true must have a non-empty validationDigest and must target a LendingRound with isActive=true.")
+    (:meaning "Domain invariant governing the preparation and confirmation lifecycle of funding launchers."))
+
+  (class :itonami-usdc-lending/FundingLauncher
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :itonami-usdc-lending/entityId)
+    (:required [:itonami-usdc-lending/entityId :itonami-usdc-lending/launcherId :itonami-usdc-lending/preparedAt :itonami-usdc-lending/isReady])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A BotFundingLauncher artifact that prepares and coordinates the deployment of a lending vault for a registered round."))
 
   (relation :itonami-usdc-lending/roundHasVaultDeployment
     (:from :itonami-usdc-lending/LendingRound)
     (:to :itonami-usdc-lending/VaultDeployment)
     (:foreign-key :itonami-usdc-lending/entityId))
 
-  (relation :itonami-usdc-lending/journalEntryHasReceipt
+  (relation :itonami-usdc-lending/vaultDeploymentHasCapitalEntry
+    (:from :itonami-usdc-lending/VaultDeployment)
+    (:to :itonami-usdc-lending/CapitalJournalEntry)
+    (:foreign-key :itonami-usdc-lending/entityId))
+
+  (relation :itonami-usdc-lending/capitalEntryHasPaymentReceipt
     (:from :itonami-usdc-lending/CapitalJournalEntry)
     (:to :itonami-usdc-lending/PaymentReceipt)
     (:foreign-key :itonami-usdc-lending/entityId))
 
-  (relation :itonami-usdc-lending/operatorSessionPreparedDeployment
+  (relation :itonami-usdc-lending/operatorSessionManagesRound
     (:from :itonami-usdc-lending/OperatorSession)
-    (:to :itonami-usdc-lending/VaultDeployment)
-    (:foreign-key :itonami-usdc-lending/entityId))
-
-  (relation :itonami-usdc-lending/vaultDeploymentBoundToRound
-    (:from :itonami-usdc-lending/VaultDeployment)
     (:to :itonami-usdc-lending/LendingRound)
     (:foreign-key :itonami-usdc-lending/entityId))
+
+  (relation :itonami-usdc-lending/fundingLauncherTargetsRound
+    (:from :itonami-usdc-lending/FundingLauncher)
+    (:to :itonami-usdc-lending/LendingRound)
+    (:foreign-key :itonami-usdc-lending/entityId))
+
+  (cross-relation :itonami-usdc-lending/itonamiUsdcLendingToRepositoryAnchor
+    (:from :itonami-usdc-lending/LendingRound)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-usdc-lending/repositoryAnchorId))
+
+  (cross-relation :itonami-usdc-lending/itonamiUsdcLendingToCanonicalParent
+    (:from :itonami-usdc-lending/LendingRound)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-usdc-lending/canonicalTargetId))
 
   (action :itonami-usdc-lending/register-lending-round
     (:target :itonami-usdc-lending/LendingRound)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new fixed-term USDC lending round with immutable terms, controller binding, and initial deployment status of pending."))
+    (:meaning "Registers a new fixed-term USDC lending round with immutable terms and binds it to the operator's verified wallet."))
 
   (action :itonami-usdc-lending/confirm-vault-deployment
     (:target :itonami-usdc-lending/VaultDeployment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a vault deployment as verified when the compiled implementation hash and contract address match the round's registered terms."))
+    (:meaning "Confirms an EVM vault deployment on-chain and marks the deployment as verified."))
 
   (action :itonami-usdc-lending/record-capital-entry
     (:target :itonami-usdc-lending/CapitalJournalEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends an immutable entry to the shared capital journal for a deposit, withdrawal, yield-distribution, or adjustment."))
+    (:meaning "Appends an immutable credit or debit entry to the shared capital journal."))
 
   (action :itonami-usdc-lending/verify-payment-receipt
     (:target :itonami-usdc-lending/PaymentReceipt)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Performs exact receipt verification against the treasury payment module quote and sets the verification status."))
+    (:meaning "Verifies an exact payment receipt against on-chain transaction data and marks it as confirmed."))
 
   (action :itonami-usdc-lending/establish-operator-session
     (:target :itonami-usdc-lending/OperatorSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Authenticates a GitHub grant, verifies repository admin access, and binds the operator's EVM wallet to the session."))
+    (:meaning "Creates a new authenticated operator session after GitHub admin access and wallet verification."))
+
+  (action :itonami-usdc-lending/prepare-funding-launcher
+    (:target :itonami-usdc-lending/FundingLauncher)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Prepares a BotFundingLauncher artifact for a target lending round, computing the validation digest."))
 
 )

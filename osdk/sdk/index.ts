@@ -1,6 +1,7 @@
 export {
   confirmVaultDeployment,
   establishOperatorSession,
+  prepareFundingLauncher,
   recordCapitalEntry,
   registerLendingRound,
   verifyPaymentReceipt,
@@ -12,7 +13,10 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   CapitalJournalEntry,
+  FundingLauncher,
+  RepositoryAnchor,
   LendingRound,
+  SekaiShushuDomain,
   OperatorSession,
   PaymentReceipt,
   VaultDeployment,
