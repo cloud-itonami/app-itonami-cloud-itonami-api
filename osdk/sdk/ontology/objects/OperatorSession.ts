@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VaultDeployment } from './VaultDeployment.js';
+import type { LendingRound } from './LendingRound.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,33 @@ import type {
 
 export namespace OperatorSession {
   export type PropertyKeys =
-    | 'boundWalletAddress'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'githubLogin'
     | 'governanceStatus'
-    | 'repoAdminAccess'
+    | 'hasAdminAccess'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sessionExpiresAt'
     | 'sessionStartedAt'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'walletAddress';
 
   export interface Links {
-    readonly preparedDeployments: VaultDeployment.ObjectSet;
+    readonly managedRounds: LendingRound.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BoundWalletAddress'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly boundWalletAddress: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +83,21 @@ export namespace OperatorSession {
     /**
      *   property status: active
      *
-     *   display name: 'RepoAdminAccess'
+     *   display name: 'HasAdminAccess'
      */
-    readonly repoAdminAccess: $PropType['boolean'] | undefined;
+    readonly hasAdminAccess: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +122,12 @@ export namespace OperatorSession {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WalletAddress'
+     */
+    readonly walletAddress: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface OperatorSession extends $ObjectTypeDefinition {
     strictProps: OperatorSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OperatorSession';
-    description: 'A verified operator session that authenticates a GitHub grant and establishes wallet-binding authority for transaction preparation.';
+    description: 'An authenticated operator session establishing wallet authority and GitHub admin access for API operations.';
     displayName: 'Operator Session';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface OperatorSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      preparedDeployments: $ObjectMetadata.Link<VaultDeployment, true>;
+      managedRounds: $ObjectMetadata.Link<LendingRound, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,9 @@ export interface OperatorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BoundWalletAddress'
+       *   display name: 'CanonicalTargetId'
        */
-      boundWalletAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +224,21 @@ export interface OperatorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RepoAdminAccess'
+       *   display name: 'HasAdminAccess'
        */
-      repoAdminAccess: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasAdminAccess: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +263,12 @@ export interface OperatorSession extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WalletAddress'
+       */
+      walletAddress: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.OperatorSession';
     status: 'ACTIVE';

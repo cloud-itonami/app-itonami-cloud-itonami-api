@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace confirmVaultDeployment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    compiledArtifactHash: {
-      displayName: 'CompiledArtifactHash';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    contractAddress: {
-      displayName: 'ContractAddress';
+    chainId: {
+      displayName: 'ChainId';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,10 +35,10 @@ export namespace confirmVaultDeployment {
       nullable: true;
       type: 'timestamp';
     };
-    deployerWallet: {
-      displayName: 'DeployerWallet';
+    deploymentTxHash: {
+      displayName: 'DeploymentTxHash';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     egressPermitted: {
@@ -65,16 +65,28 @@ export namespace confirmVaultDeployment {
       nullable: false;
       type: 'string';
     };
-    roundEntityId: {
-      displayName: 'RoundEntityId';
+    isConfirmed: {
+      displayName: 'IsConfirmed';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     safeAddress: {
       displayName: 'SafeAddress';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -92,18 +104,18 @@ export namespace confirmVaultDeployment {
   };
 
   /**
-   * Marks a vault deployment as verified when the compiled implementation hash and contract address match the round's registered terms.
+   * Confirms an EVM vault deployment on-chain and marks the deployment as verified.
    */
   export interface Params {
-    readonly compiledArtifactHash: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly contractAddress: ActionParam.PrimitiveType<'string'>;
+    readonly chainId: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly deployerWallet?: ActionParam.PrimitiveType<'string'> | null;
+    readonly deploymentTxHash: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -113,9 +125,13 @@ export namespace confirmVaultDeployment {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly roundEntityId: ActionParam.PrimitiveType<'string'>;
+    readonly isConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly safeAddress?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly safeAddress: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace confirmVaultDeployment {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a vault deployment as verified when the compiled implementation hash and contract address match the round's registered terms.
+     * Confirms an EVM vault deployment on-chain and marks the deployment as verified.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: confirmVaultDeployment.Params,
@@ -140,30 +156,32 @@ export namespace confirmVaultDeployment {
 }
 
 /**
- * Marks a vault deployment as verified when the compiled implementation hash and contract address match the round's registered terms.
+ * Confirms an EVM vault deployment on-chain and marks the deployment as verified.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} compiledArtifactHash
- * @param {ActionParam.PrimitiveType<"string">} contractAddress
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} chainId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
- * @param {ActionParam.PrimitiveType<"string">} [deployerWallet]
+ * @param {ActionParam.PrimitiveType<"string">} deploymentTxHash
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} roundEntityId
- * @param {ActionParam.PrimitiveType<"string">} [safeAddress]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isConfirmed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} safeAddress
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface confirmVaultDeployment extends ActionDefinition<confirmVaultDeployment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'confirmVaultDeployment';
-    description: "Marks a vault deployment as verified when the compiled implementation hash and contract address match the round's registered terms.";
+    description: 'Confirms an EVM vault deployment on-chain and marks the deployment as verified.';
     displayName: 'Confirm Vault Deployment';
     modifiedEntities: {
       VaultDeployment: {

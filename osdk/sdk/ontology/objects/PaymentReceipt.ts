@@ -17,24 +17,38 @@ import type {
 
 export namespace PaymentReceipt {
   export type PropertyKeys =
+    | 'amountUsdc'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'journalEntryId'
-    | 'quoteId'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'txHash'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationStatus'
-    | 'verifiedAmount'
     | 'verifiedAt';
 
   export interface Links {
-    readonly journalEntry: $SingleLinkAccessor<CapitalJournalEntry>;
+    readonly capitalEntry: $SingleLinkAccessor<CapitalJournalEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AmountUsdc'
+     */
+    readonly amountUsdc: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +82,27 @@ export namespace PaymentReceipt {
     /**
      *   property status: active
      *
-     *   display name: 'JournalEntryId'
+     *   display name: 'IsVerified'
      */
-    readonly journalEntryId: $PropType['string'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuoteId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly quoteId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TxHash'
+     */
+    readonly txHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,18 +115,6 @@ export namespace PaymentReceipt {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationStatus'
-     */
-    readonly verificationStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerifiedAmount'
-     */
-    readonly verifiedAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface PaymentReceipt extends $ObjectTypeDefinition {
     strictProps: PaymentReceipt.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PaymentReceipt';
-    description: 'An exact receipt verification record produced by the treasury payment module for a confirmed USDC transaction.';
+    description: 'A verified payment receipt produced by the BotPaymentModule for a specific transaction.';
     displayName: 'Payment Receipt';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,30 @@ export interface PaymentReceipt extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      journalEntry: $ObjectMetadata.Link<CapitalJournalEntry, false>;
+      capitalEntry: $ObjectMetadata.Link<CapitalJournalEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AmountUsdc'
+       */
+      amountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +217,27 @@ export interface PaymentReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JournalEntryId'
+       *   display name: 'IsVerified'
        */
-      journalEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuoteId'
+       *   display name: 'OntologyVerificationState'
        */
-      quoteId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TxHash'
+       */
+      txHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,18 +250,6 @@ export interface PaymentReceipt extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationStatus'
-       */
-      verificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerifiedAmount'
-       */
-      verifiedAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

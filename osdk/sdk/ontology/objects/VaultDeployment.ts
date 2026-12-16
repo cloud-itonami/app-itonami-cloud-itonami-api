@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LendingRound } from './LendingRound.js';
-import type { OperatorSession } from './OperatorSession.js';
+import type { CapitalJournalEntry } from './CapitalJournalEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,39 +18,40 @@ import type {
 
 export namespace VaultDeployment {
   export type PropertyKeys =
-    | 'compiledArtifactHash'
-    | 'contractAddress'
+    | 'canonicalTargetId'
+    | 'chainId'
     | 'createdAt'
     | 'deployedAt'
-    | 'deployerWallet'
+    | 'deploymentTxHash'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'roundEntityId'
+    | 'isConfirmed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'safeAddress'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly boundRounds: LendingRound.ObjectSet;
+    readonly capitalEntries: CapitalJournalEntry.ObjectSet;
     readonly lendingRound: $SingleLinkAccessor<LendingRound>;
-    readonly preparingSession: $SingleLinkAccessor<OperatorSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompiledArtifactHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compiledArtifactHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContractAddress'
+     *   display name: 'ChainId'
      */
-    readonly contractAddress: $PropType['string'] | undefined;
+    readonly chainId: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -66,9 +67,9 @@ export namespace VaultDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'DeployerWallet'
+     *   display name: 'DeploymentTxHash'
      */
-    readonly deployerWallet: $PropType['string'] | undefined;
+    readonly deploymentTxHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,9 +97,21 @@ export namespace VaultDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'RoundEntityId'
+     *   display name: 'IsConfirmed'
      */
-    readonly roundEntityId: $PropType['string'] | undefined;
+    readonly isConfirmed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -147,7 +160,7 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
     strictProps: VaultDeployment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VaultDeployment';
-    description: 'An on-chain vault deployment artifact binding a compiled contract implementation to a specific lending round.';
+    description: 'An EVM contract deployment bound to a lending round, capturing the Safe address, chain, and deployment status.';
     displayName: 'Vault Deployment';
     icon: {
       type: 'blueprint';
@@ -156,15 +169,14 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      boundRounds: $ObjectMetadata.Link<LendingRound, true>;
+      capitalEntries: $ObjectMetadata.Link<CapitalJournalEntry, true>;
       lendingRound: $ObjectMetadata.Link<LendingRound, false>;
-      preparingSession: $ObjectMetadata.Link<OperatorSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,15 +185,15 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompiledArtifactHash'
+       *   display name: 'CanonicalTargetId'
        */
-      compiledArtifactHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContractAddress'
+       *   display name: 'ChainId'
        */
-      contractAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      chainId: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +209,9 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeployerWallet'
+       *   display name: 'DeploymentTxHash'
        */
-      deployerWallet: $PropertyDef<'string', 'nullable', 'single'>;
+      deploymentTxHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,9 +239,21 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RoundEntityId'
+       *   display name: 'IsConfirmed'
        */
-      roundEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      isConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
